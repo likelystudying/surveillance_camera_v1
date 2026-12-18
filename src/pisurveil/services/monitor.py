@@ -107,18 +107,30 @@ class Monitor:
 
     # Peripherals ---------------------------------------------------------------
 
-    def _night_mode(self, image: np.ndarray) -> None:
+    def _night_mode(self, frame: Frame, image: np.ndarray) -> None:
         hw = self.config.hardware
         brightness = imaging.mean_brightness(image)
         night = self.camera.night_mode
         if not night and brightness < hw.ir_on_below:
             self._set_night(True, brightness)
-        elif night and brightness > hw.ir_off_above:
-            # In IR mode the illuminator inflates brightness; turn it off only
-            # when it would still be bright enough without it.
-            ir_share = 0.7 * self.rig.ir.level
-            if brightness - ir_share > hw.ir_off_above or ir_share == 0:
-                self._set_night(False, brightness)
+        elif night and self._ambient_brightness(frame, brightness) > hw.ir_off_above:
+            self._set_night(False, brightness)
+
+    @staticmethod
+    def _ambient_brightness(frame: Frame, brightness: float) -> float:
+        """Brightness the frame would have without the IR illuminator.
+
+        In night mode the illuminator lights the scene, so the raw frame
+        brightness would keep night mode on forever or flip it off at once.
+        The simulator reports the ambient and total light levels; a real
+        camera would use the ISP's lux estimate or a separate light sensor.
+        Without either, the raw brightness is used.
+        """
+        ambient = frame.metadata.get("ambient_light")
+        total = frame.metadata.get("light_level")
+        if ambient is None or not total:
+            return brightness
+        return brightness * float(ambient) / float(total)
 
     def _set_night(self, enabled: bool, brightness: float) -> None:
         self.camera.set_night_mode(enabled)
@@ -180,7 +192,7 @@ class Monitor:
         with self._lock:
             frame = self.camera.capture()
             image = self.privacy.apply(frame.image)
-            self._night_mode(image)
+            self._night_mode(frame, image)
             armed = self._update_armed()
             pir = self._read_pir(frame)
             result = self.detector.process(image)

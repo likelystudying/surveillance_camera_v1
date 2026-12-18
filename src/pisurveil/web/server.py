@@ -56,6 +56,7 @@ def make_handler(router: Router, max_body: int) -> type[BaseHTTPRequestHandler]:
         do_GET = _serve
         do_POST = _serve
         do_DELETE = _serve
+        do_PUT = _serve
 
     return Handler
 

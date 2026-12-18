@@ -193,13 +193,16 @@ class SimulatedCamera(CameraBackend):
         light = self.light_level()
         if cfg.flicker:
             light *= 1.0 + self.rng.uniform(-cfg.flicker / 2, cfg.flicker / 2)
+        ambient = light
         if self.night_mode:
             grey = img.mean(axis=2, keepdims=True)
             img = np.repeat(grey, 3, axis=2)
             light = min(1.0, light + 0.7 * self.ir_level)
         img = img * light
         if cfg.noise:
-            img = img + self.rng.normal(0.0, cfg.noise, size=img.shape).astype(np.float32)
+            # A monochrome IR image has one noise value per pixel, not per channel.
+            shape = (self.height, self.width, 1) if self.night_mode else img.shape
+            img = img + self.rng.normal(0.0, cfg.noise, size=shape).astype(np.float32)
 
         shift = (0, 0)
         if cfg.shake_px:
@@ -207,6 +210,10 @@ class SimulatedCamera(CameraBackend):
             img = np.roll(img, shift, axis=(0, 1))
 
         out = (np.clip(img, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)
-        metadata = {"light_level": round(float(light), 4), "ir_level": self.ir_level}
+        metadata = {
+            "light_level": round(float(light), 4),
+            "ambient_light": round(float(ambient), 4),
+            "ir_level": self.ir_level,
+        }
         truth = {"boxes": boxes, "shift": list(shift)}
         return out, metadata, truth
