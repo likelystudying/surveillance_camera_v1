@@ -5,7 +5,7 @@ a configurable number of moving objects that cross the view now and then.
 Objects are plain shapes of different sizes; the simulator does not know or
 care what they represent.
 
-Things that make motion detection hard on a real camera are modelled too:
+Things that make motion detection hard on a real camera are simulated too:
 
 * sensor noise, so a static scene never gives identical frames;
 * a day/night lighting cycle and, at night, the IR illuminator;
