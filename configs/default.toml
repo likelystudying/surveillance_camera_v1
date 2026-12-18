@@ -1,0 +1,44 @@
+name = "default"
+
+[camera]
+backend = "simulated"
+width = 160
+height = 120
+fps = 5.0
+seed = 7
+objects = 1
+activity = 0.03
+
+[hardware]
+pir_enabled = true
+pir_hold_s = 2.0
+
+[detection]
+method = "gaussian_background"
+downscale = 2
+blur_sigma = 1.0
+sigma_k = 3.0
+adapt_rate = 0.05
+warmup_frames = 10
+min_area = 12
+
+[recording]
+pre_roll_frames = 5
+post_roll_frames = 10
+trigger_frames = 2
+cooldown_s = 2.0
+
+[storage]
+root = "data"
+
+[retention]
+max_events = 500
+max_megabytes = 1024
+max_age_days = 14
+
+[schedule]
+mode = "always"
+
+[web]
+host = "127.0.0.1"
+port = 8080

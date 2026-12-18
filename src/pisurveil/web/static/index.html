@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pi surveillance camera</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Pi surveillance camera</h1>
+    <span id="health" class="pill">...</span>
+    <span id="armed" class="pill">...</span>
+    <span id="recorder" class="pill">...</span>
+  </header>
+  <main>
+    <section>
+      <h2>Live view</h2>
+      <img id="live" alt="Latest frame">
+      <div class="row">
+        <label><input type="checkbox" id="show-boxes" checked> Show motion boxes</label>
+      </div>
+      <div class="row">
+        <button id="btn-arm">Arm</button>
+        <button id="btn-disarm">Disarm</button>
+        <button id="btn-start">Start monitor</button>
+        <button id="btn-stop">Stop monitor</button>
+        <button id="btn-snapshot">Snapshot</button>
+      </div>
+      <pre id="status"></pre>
+    </section>
+    <section>
+      <h2>Events</h2>
+      <div class="row">
+        <label>Filter
+          <select id="filter">
+            <option value="">All</option>
+            <option value="reviewed=false">Unreviewed</option>
+            <option value="kept=true">Kept</option>
+          </select>
+        </label>
+        <button id="btn-refresh">Refresh</button>
+      </div>
+      <div id="event-list"></div>
+    </section>
+    <section id="detail" hidden>
+      <h2 id="detail-title">Event</h2>
+      <img id="detail-preview" alt="Event preview">
+      <div class="row">
+        <button id="btn-prev">&lt;</button>
+        <span id="frame-label"></span>
+        <button id="btn-next">&gt;</button>
+      </div>
+      <img id="detail-frame" alt="Event frame">
+      <div class="row">
+        <button id="btn-keep">Keep</button>
+        <button id="btn-reviewed">Mark reviewed</button>
+        <a id="btn-export" href="#">Download zip</a>
+        <button id="btn-delete" class="danger">Delete</button>
+      </div>
+      <pre id="detail-json"></pre>
+    </section>
+    <section>
+      <h2>Simulator</h2>
+      <p class="muted">Only works with the simulated camera.</p>
+      <div class="row">
+        <button id="btn-walk">Send an object across</button>
+        <button id="btn-step">Step 20 frames</button>
+      </div>
+      <div class="row">
+        <label>Light level <input type="range" id="light" min="0" max="1" step="0.05" value="1"></label>
+        <button id="btn-light-auto">Day cycle</button>
+      </div>
+    </section>
+    <section>
+      <h2>Hardware</h2>
+      <button id="btn-selftest">Self-test</button>
+      <table id="hardware"></table>
+    </section>
+    <section>
+      <h2>Log</h2>
+      <ol id="log"></ol>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

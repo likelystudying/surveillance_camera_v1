@@ -1,0 +1,58 @@
+# Front door camera: only the path and the door count as motion, the bushes
+# on the right are ignored, the neighbour's side of the frame is blacked out,
+# and the camera arms itself while the house is usually empty and at night.
+name = "front-door"
+
+[camera]
+backend = "simulated"
+width = 160
+height = 120
+fps = 5.0
+day_length_s = 600
+flicker = 0.02
+shake_px = 0.3
+
+[detection]
+method = "gaussian_background"
+require_pir = false
+
+[recording]
+pre_roll_frames = 5
+post_roll_frames = 8
+snapshot_interval_s = 300
+
+[storage]
+root = "data/front-door"
+
+[schedule]
+mode = "windows"
+
+[[schedule.windows]]
+days = ["mon", "tue", "wed", "thu", "fri"]
+start = "08:30"
+end = "17:30"
+
+[[schedule.windows]]
+days = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+start = "23:00"
+end = "06:00"
+
+[[zones]]
+name = "path"
+kind = "include"
+points = [[0.0, 0.55], [0.6, 0.55], [0.6, 1.0], [0.0, 1.0]]
+
+[[zones]]
+name = "door"
+kind = "include"
+points = [[0.08, 0.3], [0.26, 0.3], [0.26, 0.72], [0.08, 0.72]]
+sensitivity = 0.01
+
+[[zones]]
+name = "bushes"
+kind = "exclude"
+points = [[0.6, 0.35], [1.0, 0.35], [1.0, 0.75], [0.6, 0.75]]
+
+[[privacy_masks]]
+name = "neighbour"
+points = [[0.85, 0.0], [1.0, 0.0], [1.0, 0.4], [0.85, 0.4]]
